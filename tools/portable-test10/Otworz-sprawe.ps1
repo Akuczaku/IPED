@@ -5,6 +5,7 @@ $ErrorActionPreference='Stop'
 if([string]::IsNullOrWhiteSpace($CaseDir)){$CaseDir=Read-Host 'Wklej sciezke istniejacej sprawy IPED (folder zawierajacy iped)'}
 $CaseDir=(Resolve-Path -LiteralPath $CaseDir.Trim('"')).ProviderPath
 if(!(Test-Path -LiteralPath (Join-Path $CaseDir 'iped\index') -PathType Container)){throw 'Brak iped\index. Wybierz folder sprawy, nie folder programu.'}
+& (Join-Path $PSScriptRoot 'Uzupelnij-dodatki-sprawy.ps1') -CaseDir $CaseDir -PackageDir $PSScriptRoot
 $app=Join-Path $PSScriptRoot 'iped-4.4.0-SNAPSHOT'
 $python=Join-Path $app 'python'
 $jep=Join-Path $python 'Lib\site-packages\jep'
