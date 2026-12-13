@@ -222,7 +222,7 @@ public class SignatureTask extends AbstractTask {
         if (processFileSignatures) {
             synchronized (MAGIC_ONLY_ATTR) {
                 if (magicOnlyTypes == null) {
-                    magicOnlyTypes = loadMagicOnlyTypes(configurationManager);
+                    magicOnlyTypes = loadMagicOnlyTypes();
                 }
             }
         }
@@ -237,8 +237,8 @@ public class SignatureTask extends AbstractTask {
     public void finish() throws Exception {
     }
 
-    private static Set<MediaType> loadMagicOnlyTypes(ConfigurationManager configurationManager) {
-        SignatureConfig config = configurationManager.findObject(SignatureConfig.class);
+    private static Set<MediaType> loadMagicOnlyTypes() {
+        SignatureConfig config = ConfigurationManager.get().findObject(SignatureConfig.class);
         String file = config.getTmpConfigFile().getAbsolutePath();
 
         Set<MediaType> result = new HashSet<MediaType>();

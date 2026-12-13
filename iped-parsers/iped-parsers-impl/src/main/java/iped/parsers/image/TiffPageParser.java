@@ -12,8 +12,6 @@ import javax.imageio.stream.ImageInputStream;
 
 import org.apache.tika.exception.TikaException;
 import org.apache.tika.metadata.Metadata;
-import org.apache.tika.io.TemporaryResources;
-import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.mime.MediaType;
 import org.apache.tika.parser.AbstractParser;
 import org.apache.tika.parser.ParseContext;
@@ -21,6 +19,7 @@ import org.apache.tika.sax.XHTMLContentHandler;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
 
+import iped.data.IItemReader;
 
 public class TiffPageParser extends AbstractParser {
     private static final long serialVersionUID = 2340523222085300794L;
@@ -38,27 +37,18 @@ public class TiffPageParser extends AbstractParser {
     public void parse(InputStream stream, ContentHandler handler, Metadata metadata, ParseContext context)
             throws IOException, SAXException, TikaException {
         ImageReader reader = null;
-        // Parse the supplied TIFF bytes independently of the optional context item.
-        // Use the supplied stream and disk-backed random access for large images.
-        try (TemporaryResources tmp = new TemporaryResources()) {
-            TikaInputStream tis = TikaInputStream.get(stream, tmp);
-            try (ImageInputStream iis = ImageIO.createImageInputStream(tis.getFile())) {
-                if (iis == null) {
-                    throw new TikaException("Could not open the supplied TIFF stream");
-                }
+        IItemReader item = context.get(IItemReader.class);
+        if (item != null) {
+            try (ImageInputStream iis = item.getImageInputStream()) {
                 Iterator<ImageReader> it = ImageIO.getImageReaders(iis);
                 while (it.hasNext()) {
-                    ImageReader candidate = it.next();
-                    if (reader != null) {
-                        reader.dispose();
-                    }
-                    reader = candidate;
+                    reader = it.next();
                     if (reader.getClass().getName().equals(preferredReader)) {
                         break;
                     }
                 }
                 if (reader == null) {
-                    throw new TikaException("No image reader accepted the supplied TIFF stream");
+                    throw new TikaException("No TIFF image reader in classpath!");
                 }
                 reader.setInput(iis, false, true);
                 int numPages = reader.getNumImages(true);

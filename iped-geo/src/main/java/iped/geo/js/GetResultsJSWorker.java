@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 import javax.swing.JProgressBar;
 import javax.swing.SortOrder;
 
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.lucene.document.Document;
 import org.apache.tika.metadata.Metadata;
 import org.roaringbitmap.RoaringBitmap;
@@ -200,7 +200,7 @@ public class GetResultsJSWorker extends iped.viewers.api.CancelableWorker<KMLRes
                         try {
 
                             int luceneId = app.getIPEDSource().getLuceneId(item);
-                            Document doc = app.getIPEDSource().getSearcher().doc(luceneId);
+                            Document doc = app.getIPEDSource().storedFields().document(luceneId);
 
                             String[] locations = doc.getValues(ExtraProperties.LOCATIONS);
 
@@ -410,7 +410,7 @@ public class GetResultsJSWorker extends iped.viewers.api.CancelableWorker<KMLRes
                             lastResultBitmap[item.getSourceId()].add(item.getId());
 
                             int luceneId = app.getIPEDSource().getLuceneId(item);
-                            Document doc = app.getIPEDSource().getSearcher().doc(luceneId);
+                            Document doc = app.getIPEDSource().storedFields().document(luceneId);
 
                             String lat;
                             String longit;
@@ -433,7 +433,7 @@ public class GetResultsJSWorker extends iped.viewers.api.CancelableWorker<KMLRes
                                 if (finalGids.length() > 1) {
                                     finalGids.append(",");
                                 }
-                                finalGids.append("['" + gid + "'," + finalRow + ",'" + StringEscapeUtils.escapeJavaScript(htmlFormat(doc.get(BasicProps.NAME))) + "','" + StringEscapeUtils.escapeJavaScript(photoDescription(item)) + "'," + lat
+                                finalGids.append("['" + gid + "'," + finalRow + ",'" + StringEscapeUtils.escapeEcmaScript(htmlFormat(doc.get(BasicProps.NAME))) + "','" + StringEscapeUtils.escapeEcmaScript(photoDescription(item)) + "'," + lat
                                         + "," + longit + "," + checked + "," + selected + "]");
 
                                 updateViewableRegion(longit, lat);
@@ -459,7 +459,7 @@ public class GetResultsJSWorker extends iped.viewers.api.CancelableWorker<KMLRes
                                     if (finalGids.length() > 1) {
                                         finalGids.append(",");
                                     }
-                                    finalGids.append("['" + gid + "'," + finalRow + ",'" + StringEscapeUtils.escapeJavaScript(htmlFormat(doc.get(BasicProps.NAME))) + "','" + StringEscapeUtils.escapeJavaScript(photoDescription(item)) + "',"
+                                    finalGids.append("['" + gid + "'," + finalRow + ",'" + StringEscapeUtils.escapeEcmaScript(htmlFormat(doc.get(BasicProps.NAME))) + "','" + StringEscapeUtils.escapeEcmaScript(photoDescription(item)) + "',"
                                             + lat + "," + longit + "," + checked + "," + selected + "]");
 
                                     updateViewableRegion(longit, lat);
