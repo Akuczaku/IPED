@@ -23,7 +23,7 @@ try {
  $env:PYTHONPATH=$null
  Push-Location -LiteralPath $app
  try {
-  & '.\jre\bin\java.exe' '--enable-native-access=ALL-UNNAMED' '--sun-misc-unsafe-memory-access=allow' '-Dfile.encoding=UTF-8' '-Diped.viewerOnly=true' "-Djava.library.path=$jep" "-Diped.root=$app" -cp '.\iped.jar;.\lib\*' iped.app.bootstrap.BootstrapUI -multicases $list
+  & '.\jre\bin\java.exe' '--enable-native-access=ALL-UNNAMED' '--sun-misc-unsafe-memory-access=allow' '-Dfile.encoding=UTF-8' '-Diped.viewerOnly=true' "-Djava.library.path=$jep" "-Diped.root=$app" "-Diped.report.distributionRoot=$app" -cp '.\iped.jar;.\lib\*' iped.app.bootstrap.BootstrapUI -multicases $list
   if($LASTEXITCODE -ne 0){throw "IPED exit code: $LASTEXITCODE"}
  } finally {Pop-Location}
 } finally {

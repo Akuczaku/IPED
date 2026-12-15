@@ -10,7 +10,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
-import java.net.URL;
+
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +45,7 @@ import iped.app.processing.CmdLineArgsImpl;
 import iped.app.ui.bookmarks.BookmarkIcon;
 import iped.app.ui.columns.ColumnsSelectReportUI;
 import iped.data.IMultiBookmarks;
-import iped.io.URLUtil;
+
 
 public class ReportDialog implements ActionListener, TableModelListener {
 
@@ -295,17 +295,31 @@ public class ReportDialog implements ActionListener, TableModelListener {
         String output = this.output.getText().trim();
         logger.info("Generating report to " + output); //$NON-NLS-1$
 
-        URL url = URLUtil.getURL(this.getClass());
-        try {
-            String classpath = new File(url.toURI()).getAbsolutePath();
-            if (!classpath.endsWith(".jar")) //$NON-NLS-1$
-                classpath = App.get().appCase.getAtomicSources().get(0).getModuleDir().getAbsolutePath() + File.separator + "lib" + File.separator + "iped-search-app.jar"; //$NON-NLS-1$ //$NON-NLS-2$
 
+        try {
+            // Report processing requires the full distribution, not the case viewer copy.
+            String root = System.getProperty("iped.report.distributionRoot",
+                    System.getProperty("iped.root", ""));
+            File distribution = new File(root).getCanonicalFile();
+            File processingJar = new File(distribution, "iped.jar");
+            if (root.isBlank() || !processingJar.isFile()
+                    || !new File(distribution, "LocalConfig.txt").isFile()
+                    || !new File(distribution, "tools").isDirectory()) {
+                throw new IOException("Otworz sprawe przez Otworz-sprawe.cmd z pelnej paczki IPED PL. "
+                        + "Eksport raportu wymaga pelnej paczki, nie samej kopii przegladarki sprawy.");
+            }
+            String classpath = processingJar.getAbsolutePath() + File.pathSeparator
+                    + new File(distribution, "lib/*").getAbsolutePath();
+            File bundledJava = new File(distribution, "jre/bin/"
+                    + (System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java"));
+            String reportJava = bundledJava.isFile() ? bundledJava.getAbsolutePath() : JavaExecutable.getPath();
             File input = File.createTempFile("report", ".iped"); //$NON-NLS-1$ //$NON-NLS-2$
             App.get().appCase.getMultiBookmarks().saveState(input);
 
             List<String> cmd = new ArrayList<>();
-            cmd.addAll(Arrays.asList(JavaExecutable.getPath(), "-cp", classpath, "-D" + Bootstrap.UI_REPORT_SYS_PROP,
+            cmd.addAll(Arrays.asList(reportJava, "--enable-native-access=ALL-UNNAMED",
+                    "--sun-misc-unsafe-memory-access=allow", "-Dfile.encoding=UTF-8", "-cp", classpath,
+                    "-D" + Bootstrap.UI_REPORT_SYS_PROP,
                     Bootstrap.class.getCanonicalName(), "-d", input.getAbsolutePath(),
                     "-o", output));
 
@@ -332,13 +346,16 @@ public class ReportDialog implements ActionListener, TableModelListener {
             logger.info("Report command: " + cmd.toString()); //$NON-NLS-1$
 
             ProcessBuilder pb = new ProcessBuilder(cmd);
+            pb.directory(distribution);
             pb.redirectErrorStream(true);
             Process process = pb.start();
 
             monitorReport(process);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Report launch failed", e);
+            JOptionPane.showMessageDialog(dialog, e.getMessage(),
+                    Messages.getString("ReportDialog.ErrorTitle"), JOptionPane.ERROR_MESSAGE);
         }
     }
 
