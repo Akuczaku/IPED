@@ -60,10 +60,12 @@ def settings(repo, output):
     ET.ElementTree(root).write(output, encoding="utf-8", xml_declaration=True)
 
 
-# New TSK, Python and MPlayer artifacts are published in the official Maven registry, but are not
+# New TSK, Python, MPlayer and sccainfo artifacts are published in the official Maven registry, but are not
 # present in the pinned Git mirror. Keep their contents pinned independently.
 REGISTRY = "https://gitlab.com/api/v4/projects/16064308/packages/maven/"
-SUPPLEMENTAL = {'mplayer/mplayer-zip/1.5-r38677/mplayer-zip-1.5-r38677.pom': '0e13bd8493db3040f0eb0d6b2b60f9de9e1a84942ea29b10de38f719d784d966',
+SUPPLEMENTAL = {'libyal/sccainfo/20260527/sccainfo-20260527.pom': 'bac9284d191afd34a66d424be37c01b9f1262eeee81e695a7a7636301eeb1800',
+ 'libyal/sccainfo/20260527/sccainfo-20260527.zip': '4d63008dcef672497570e8fa2c068f947044000afb1f5683a68090579cbe637b',
+ 'mplayer/mplayer-zip/1.5-r38677/mplayer-zip-1.5-r38677.pom': '0e13bd8493db3040f0eb0d6b2b60f9de9e1a84942ea29b10de38f719d784d966',
  'mplayer/mplayer-zip/1.5-r38677/mplayer-zip-1.5-r38677.zip': 'b83536f15525deb960562386e42dd534784a1fa2215cdc55f29781ee2c126f3b',
  'org/python/python-jep-dlib/3.9.13-4.0.3-20.0.1-1/python-jep-dlib-3.9.13-4.0.3-20.0.1-1.pom': '3bb8874bd881a933201734d638c5fd2281faa0b3f6dab622f672fb955ad440d1',
  'org/python/python-jep-dlib/3.9.13-4.0.3-20.0.1-1/python-jep-dlib-3.9.13-4.0.3-20.0.1-1.zip': 'c840c8dec020e70b059e12696fc4dad955d03422559a8ea03df1255081adeed8',
